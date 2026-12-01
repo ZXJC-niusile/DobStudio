@@ -1,5 +1,6 @@
 import { run } from "../proc.ts";
 import {
+  ENGINE_PROTOCOL_VERSION,
   resolveDubbingConfig,
   type Settings,
   type DubOptions,
@@ -36,7 +37,7 @@ export async function checkDubbingRuntime(
   if (
     check.code !== 0 ||
     check.timedOut ||
-    result.version !== 1 ||
+    result.version !== ENGINE_PROTOCOL_VERSION ||
     result.type !== "ready"
   )
     throw new Error(

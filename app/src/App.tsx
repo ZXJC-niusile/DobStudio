@@ -1,6 +1,11 @@
 import { outputArtifacts } from "./artifacts";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Snapshot, TaskRequest } from "@dobstudio/core/studio";
+import {
+  APP_VERSION_LABEL,
+  formatErrorMessage,
+  type Snapshot,
+  type TaskRequest,
+} from "@dobstudio/core/studio/contracts";
 import { SubtitlePanel } from "./views/SubtitlePanel";
 import { DubbingPanel } from "./views/DubbingPanel";
 import { SettingsPanel } from "./views/SettingsPanel";
@@ -76,7 +81,7 @@ export function App() {
     try {
       return await fn();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(formatErrorMessage(e));
     }
   }
   const project = snapshot?.projects.find((p) => p.id === selected);
@@ -170,7 +175,7 @@ export function App() {
         <div className="aside-bottom">
           <span className="workspace-avatar">D</span>
           <div>
-            本地工作空间<small>DobStudio / Beta 2.0</small>
+            本地工作空间<small>DobStudio / {APP_VERSION_LABEL}</small>
           </div>
           <span className="dot" />
         </div>
@@ -201,7 +206,7 @@ export function App() {
               <kbd>Ctrl K</kbd>
             </button>
             <span className="header-divider" />
-            <span className="edition">BETA 2.0</span>
+            <span className="edition">{APP_VERSION_LABEL.toUpperCase()}</span>
             <span className="profile-avatar">D</span>
           </div>
         </header>

@@ -1,4 +1,4 @@
-import type { BilingualCue } from "@dobstudio/core";
+import type { BilingualCue } from "@dobstudio/core/studio/contracts";
 const storageKey = "dobstudio.editing-position";
 interface EditingPosition {
   projectId: string;

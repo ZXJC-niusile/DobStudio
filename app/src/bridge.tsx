@@ -1,4 +1,4 @@
-import type { DesktopApi } from "@dobstudio/core/studio";
+import type { DesktopApi } from "@dobstudio/core/studio/contracts";
 declare global {
   interface Window {
     dobstudio: DesktopApi;

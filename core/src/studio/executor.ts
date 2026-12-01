@@ -1,4 +1,9 @@
-import { resolveDubbingConfig } from "./contracts.ts";
+import {
+  DUBBING_DEFAULTS,
+  ENGINE_PROTOCOL_VERSION,
+  EXPORT_DEFAULTS,
+  resolveDubbingConfig,
+} from "./contracts.ts";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { existsSync } from "node:fs";
@@ -28,8 +33,9 @@ export function createExecutor(
     if (request.kind === "export-video") {
       if (!inputVideo || !existsSync(inputVideo))
         throw new Error("Download or import the source video before export");
-      const burn = request.options.burnSubtitles !== false;
-      const ratio = request.options.aspectRatio || "original";
+      const burn =
+        request.options.burnSubtitles ?? EXPORT_DEFAULTS.burnSubtitles;
+      const ratio = request.options.aspectRatio ?? EXPORT_DEFAULTS.aspectRatio;
       let videoPath: string;
       let assPath: string | undefined;
       if (burn) {
@@ -141,7 +147,7 @@ export function createExecutor(
       request.options,
     );
     const manifest = {
-      version: 1,
+      version: ENGINE_PROTOCOL_VERSION,
       mediaPath: project.source,
       outputDir: out,
       referencePath: request.options.referencePath,
@@ -149,9 +155,9 @@ export function createExecutor(
       referenceLanguage: request.options.referenceLanguage,
       targetLanguage: request.options.targetLanguage,
       engine,
-      separateBgm: Boolean(request.options.separateBgm),
-      ducking: request.options.ducking !== false,
-      bgmVolume: request.options.bgmVolume ?? 0.3,
+      separateBgm: request.options.separateBgm ?? DUBBING_DEFAULTS.separateBgm,
+      ducking: request.options.ducking ?? DUBBING_DEFAULTS.ducking,
+      bgmVolume: request.options.bgmVolume ?? DUBBING_DEFAULTS.bgmVolume,
       modelPath,
       device: settings.device,
       ffmpeg,
@@ -172,7 +178,7 @@ export function createExecutor(
         onStdoutLine: (line) => {
           try {
             const event = JSON.parse(line);
-            if (event.version !== 1) return;
+            if (event.version !== ENGINE_PROTOCOL_VERSION) return;
             if (event.type === "stage") progress(String(event.stage));
             if (event.type === "result") result = event.result;
             if (event.type === "error") error = String(event.message);

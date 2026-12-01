@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { BilingualCue } from "../types.ts";
 import {
+  formatErrorMessage,
   resolveDubbingConfig,
   validateCues,
   validateTask,
@@ -223,7 +224,7 @@ export class Jobs {
     } catch (e) {
       p.job.status = p.controller.signal.aborted ? "cancelled" : "failed";
       p.job.stage = p.job.status;
-      p.job.error = e instanceof Error ? e.message : String(e);
+      p.job.error = formatErrorMessage(e);
     } finally {
       this.repo.update(p.job);
       this.active = undefined;

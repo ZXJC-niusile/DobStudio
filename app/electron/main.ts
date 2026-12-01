@@ -5,6 +5,7 @@ import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import {
+  BINARY_NAMES,
   run,
   Sidecar,
   parseSrt,
@@ -12,12 +13,18 @@ import {
   toFlatBilingual,
 } from "@dobstudio/core";
 import {
+  IPC_CHANNELS,
+  PICKER_KINDS,
+  STUDIO_CHANGED_CHANNEL,
   checkDubbingRuntime,
+  isOneOf,
+  isWhisperModel,
   validateTask,
   Repository,
   Jobs,
   createExecutor,
   type DesktopApi,
+  type DesktopCommand,
 } from "@dobstudio/core/studio";
 const here = dirname(fileURLToPath(import.meta.url));
 const smoke = process.argv.includes("--smoke");
@@ -30,13 +37,13 @@ let jobs: Jobs;
 let closing = false;
 function notify(): void {
   if (window && !window.isDestroyed())
-    window.webContents.send("studio:changed");
+    window.webContents.send(STUDIO_CHANGED_CHANNEL);
 }
-function register<K extends keyof Omit<DesktopApi, "onChange">>(
+function register<K extends DesktopCommand>(
   name: K,
   handler: DesktopApi[K],
 ): void {
-  ipcMain.handle(`studio:${name}`, (event, ...args) => {
+  ipcMain.handle(IPC_CHANNELS[name], (event, ...args) => {
     if (
       !window ||
       event.sender !== window.webContents ||
@@ -132,7 +139,7 @@ app
       notify();
     });
     register("pick", async (kind) => {
-      if (!["media", "reference", "model", "python"].includes(kind))
+      if (!isOneOf(PICKER_KINDS, kind))
         throw new Error("Unknown picker");
       const pick = await dialog.showOpenDialog({
         properties: kind === "model" ? ["openDirectory"] : ["openFile"],
@@ -161,25 +168,10 @@ app
         throw new Error(
           "Finish or cancel tasks before installing runtime tools",
         );
-      if (
-        ![
-          "tiny",
-          "base",
-          "small",
-          "medium",
-          "large-v3",
-          "large-v3-turbo",
-        ].includes(model)
-      )
-        throw new Error("Unknown model");
+      if (!isWhisperModel(model)) throw new Error("Unknown model");
       installing = true;
       try {
-        for (const binary of [
-          "ffmpeg",
-          "ffprobe",
-          "whisper",
-          "yt-dlp",
-        ] as const)
+        for (const binary of BINARY_NAMES)
           await sidecar.ensureBinary(binary);
         await sidecar.ensureModel(model);
       } finally {

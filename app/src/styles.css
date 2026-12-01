@@ -1491,6 +1491,18 @@
     font-size: 8px;
     color: #4f5d7d;
   }
+  .preset-notice {
+    margin-top: 4px;
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+  .preset-key-url {
+    margin-left: 8px;
+  }
+  .preset-notes {
+    margin-top: 2px;
+    opacity: 0.85;
+  }
 }
 @layer motion {
   @keyframes entrance {

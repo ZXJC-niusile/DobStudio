@@ -16,8 +16,8 @@ import { existsSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { mkdir } from "node:fs/promises";
 
-import { run } from "./proc.ts";
 import type { Sidecar } from "./sidecar.ts";
+import type { AspectRatioOption } from "./types.ts";
 
 export type CutMode = "copy" | "reencode";
 
@@ -120,7 +120,7 @@ export async function cutClip(
  * Generate a scale and pad filter for 16:9 or 9:16 aspect ratios.
  */
 export function aspectRatioFilter(
-  ratio?: "original" | "16:9" | "9:16",
+  ratio?: AspectRatioOption,
 ): string | undefined {
   if (ratio === "16:9") {
     return "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:black";
@@ -138,7 +138,7 @@ export async function burnSubtitles(
   subtitlePath: string,
   outputPath: string,
   signal?: AbortSignal,
-  aspectRatio?: "original" | "16:9" | "9:16",
+  aspectRatio?: AspectRatioOption,
 ): Promise<string> {
   const filters: string[] = [];
   const ratioFilter = aspectRatioFilter(aspectRatio);

@@ -16,7 +16,7 @@ import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 
-import { run } from "./proc.ts";
+import { APP_USER_AGENT } from "./catalog.ts";
 import type { Sidecar } from "./sidecar.ts";
 import type { MediaMeta } from "./types.ts";
 
@@ -49,7 +49,7 @@ export async function fetchCover(
       const response = await fetch(meta.thumbnailUrl, {
         signal,
         redirect: "follow",
-        headers: { "User-Agent": "dobstudio/0.1" },
+        headers: { "User-Agent": APP_USER_AGENT },
       });
       if (response.ok) {
         const bytes = Buffer.from(await response.arrayBuffer());

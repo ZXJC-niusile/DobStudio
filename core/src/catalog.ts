@@ -9,7 +9,46 @@
  * Import it as `@dobstudio/core/catalog`.
  */
 
-import type { AssStyleOptions, Lang, ProviderConfig, WhisperModel } from "./types.ts";
+import type {
+  AspectRatioOption,
+  AssStyleOptions,
+  BinaryName,
+  Lang,
+  ProviderConfig,
+  WhisperModel,
+} from "./types.ts";
+
+export const APP_VERSION_LABEL = "Beta 2.0" as const;
+export const APP_USER_AGENT = "dobstudio/2.0" as const;
+
+export const WHISPER_MODEL_IDS = [
+  "tiny",
+  "base",
+  "small",
+  "medium",
+  "large-v3",
+  "large-v3-turbo",
+] as const satisfies readonly WhisperModel[];
+
+export const BINARY_NAMES = [
+  "yt-dlp",
+  "ffmpeg",
+  "ffprobe",
+  "whisper",
+] as const satisfies readonly BinaryName[];
+
+export const ASPECT_RATIOS = [
+  "original",
+  "16:9",
+  "9:16",
+] as const satisfies readonly AspectRatioOption[];
+
+export function isWhisperModel(value: unknown): value is WhisperModel {
+  return (
+    typeof value === "string" &&
+    (WHISPER_MODEL_IDS as readonly string[]).includes(value)
+  );
+}
 
 export interface ProviderPreset {
   id: string;

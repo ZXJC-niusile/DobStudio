@@ -281,6 +281,8 @@ export interface PipelineResult {
   resumedFrom: PipelineStage[];
 }
 
+export type AspectRatioOption = "original" | "16:9" | "9:16";
+
 /* ------------------------------------------------------------------ *
  * Binary / sidecar management
  * ------------------------------------------------------------------ */

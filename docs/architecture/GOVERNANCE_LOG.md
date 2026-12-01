@@ -15,11 +15,11 @@
 
 | ID | Category | Finding | Target Batch | Status |
 |---|---|---|---|---|
-| E-01 | SSOT | `WHISPER_MODELS` / model list hardcoded in 5 files (`types.ts`, `catalog.ts`, `contracts.ts`, `main.ts`, `SubtitlePanel.tsx`) | Batch 2 | Pending |
-| E-02 | SSOT | `TTS_ENGINES`, `COMPUTE_DEVICES`, `EXPORT_AUDIO_SOURCES`, `ASPECT_RATIOS`, `PICKER_KINDS` duplicated as inline unions/arrays across Core, Electron, UI | Batch 2 | Pending |
-| E-03 | SSOT | IPC channel names (`studio:*`, `studio:changed`) string-duplicated across `main.ts`, `preload.cts` | Batch 2 & 5 | Pending |
-| E-04 | Boundary | No browser-safe `@dobstudio/core/studio/contracts` subpath export; UI imports types from Node barrel | Batch 2 | Pending |
-| E-05 | Bug/SSOT | `SettingsPanel.tsx` hand-constructs preset config instead of calling `configFromPreset()`, breaking local presets (`apiKey` empty rejected by `validateSettings`) | Batch 2 | Pending |
+| E-01 | SSOT | `WHISPER_MODELS` / model list hardcoded in 5 files (`types.ts`, `catalog.ts`, `contracts.ts`, `main.ts`, `SubtitlePanel.tsx`) | Batch 2 | Done |
+| E-02 | SSOT | `TTS_ENGINES`, `COMPUTE_DEVICES`, `EXPORT_AUDIO_SOURCES`, `ASPECT_RATIOS`, `PICKER_KINDS` duplicated as inline unions/arrays across Core, Electron, UI | Batch 2 | Done |
+| E-03 | SSOT | IPC channel names (`studio:*`, `studio:changed`) string-duplicated across `main.ts`, `preload.cts` | Batch 2 & 5 | In Progress |
+| E-04 | Boundary | No browser-safe `@dobstudio/core/studio/contracts` subpath export; UI imports types from Node barrel | Batch 2 | Done |
+| E-05 | Bug/SSOT | `SettingsPanel.tsx` hand-constructs preset config instead of calling `configFromPreset()`, breaking local presets (`apiKey` empty rejected by `validateSettings`) | Batch 2 | Done |
 | E-06 | Dead Code | 9 unused imports/variables in `core/src/` (`run` x5, `ffprobe`, `dirname`, `cleanupTranscribeArtifacts`, `code`); `noUnusedLocals` disabled | Batch 3 | Pending |
 | E-07 | Duplicate | `clips.ts:probeDurationSec` duplicates `asr.ts:mediaDurationSec` | Batch 3 | Pending |
 | E-08 | Duplicate | `highlights.ts:jsonCandidates` & `isRecord` duplicate `translator.ts`; inverted dependency `providers.ts`/`highlights.ts` → `translator.ts` | Batch 3 | Pending |
@@ -41,4 +41,5 @@
 
 ## Round Progress
 
-- **Batch 1**: Baseline verified & living architecture docs initialized.
+- **Batch 1**: Baseline verified & living architecture docs initialized (`23728f2`).
+- **Batch 2**: Consolidated domain enums, defaults, IPC channel registry, and browser-safe `@dobstudio/core/studio/contracts`; migrated Core, Electron, and Renderer; fixed `SettingsPanel` local preset handling via `configFromPreset()`. All 6 verification suites pass.
