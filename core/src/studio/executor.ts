@@ -147,7 +147,12 @@ export function createExecutor(
 
     switch (context.request.kind) {
       case "export-video":
-        return executeExportVideo(out, sidecar, context, context.request.options);
+        return executeExportVideo(
+          out,
+          sidecar,
+          context,
+          context.request.options,
+        );
       case "subtitles":
         return executeSubtitles(out, sidecar, context, context.request.options);
       case "dubbing":

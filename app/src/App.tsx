@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef } from "react";
 import { APP_VERSION_LABEL } from "@dobstudio/core/studio/contracts";
 import { api, Empty } from "./bridge";
-import { readEditingPosition, rememberEditingPosition } from "./editingPosition";
+import {
+  readEditingPosition,
+  rememberEditingPosition,
+} from "./editingPosition";
 import { ROUTES, routeLabel } from "./routes";
 import { useStudioSession } from "./useStudioSession";
 import { DubbingPanel } from "./views/DubbingPanel";

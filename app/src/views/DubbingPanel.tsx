@@ -263,8 +263,7 @@ export function DubbingPanel({
         </div>
 
         <p className="muted">
-          首次使用需在运行设置中配置对应 Python
-          环境与模型路径。
+          首次使用需在运行设置中配置对应 Python 环境与模型路径。
         </p>
       </div>
     </div>

@@ -191,7 +191,10 @@ export function isOneOf<T extends string>(
   values: readonly T[],
   candidate: unknown,
 ): candidate is T {
-  return typeof candidate === "string" && (values as readonly string[]).includes(candidate);
+  return (
+    typeof candidate === "string" &&
+    (values as readonly string[]).includes(candidate)
+  );
 }
 
 export function validateCues(value: unknown): asserts value is BilingualCue[] {
@@ -266,7 +269,10 @@ export function validateTask(t: TaskRequest): void {
       if (typeof t.options[key] !== "string") throw new Error(`Invalid ${key}`);
     if (!t.options.referencePath || !t.options.targetLanguage)
       throw new Error("Reference WAV and target language are required");
-    if (t.options.engine !== undefined && !isOneOf(TTS_ENGINES, t.options.engine))
+    if (
+      t.options.engine !== undefined &&
+      !isOneOf(TTS_ENGINES, t.options.engine)
+    )
       throw new Error("Invalid TTS engine");
     if (
       t.options.separateBgm !== undefined &&
@@ -288,7 +294,10 @@ export function validateTask(t: TaskRequest): void {
   } else throw new Error("Unknown task kind");
 }
 
-export function resolveDubbingConfig(settings: Settings, options: DubOptions): {
+export function resolveDubbingConfig(
+  settings: Settings,
+  options: DubOptions,
+): {
   engine: TtsEngine;
   modelPath: string;
 } {

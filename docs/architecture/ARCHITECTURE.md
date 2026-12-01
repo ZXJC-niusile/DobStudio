@@ -56,3 +56,17 @@ flowchart TD
 4. **No HTTP/WebSocket daemon in Python engine**: communication uses versioned JSONL on stdout + `manifest.json` on disk.
 5. **No silent fallback on BGM separation or overlong TTS**: Demucs failures and >1.25x speech overrun fail fast with actionable messages.
 6. **Sandboxed Electron renderer**: `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, sender verified against `mainFrame`.
+
+## 5. Automated Architecture Guardrails
+
+Run `npm run check:arch` (also wired into `npm run verify` and `.github/workflows/ci.yml`) to enforce:
+
+1. **Browser-safe core contracts**: `core/src/types.ts`, `core/src/catalog.ts`, and `core/src/studio/contracts.ts` never import `node:*` or Node-only modules.
+2. **Core stack-agnostic & unidirectional boundary**: `core/src/**` never imports `electron`, `react`, or `app/**`; lower `core/src/*.ts` never depends on `core/src/studio/*`.
+3. **Renderer sandbox safety**: `app/src/**` never imports `electron`, `node:*`, or runtime values from Node barrels (`@dobstudio/core`, `@dobstudio/core/studio`).
+4. **Preload sandbox & IPC parity**: `app/electron/preload.cts` uses type-only imports and binds every channel in `IPC_CHANNELS` plus `STUDIO_CHANGED_CHANNEL`.
+5. **Cross-language protocol parity**: TypeScript `contracts.ts` constants (`ENGINE_PROTOCOL_VERSION`, `TTS_ENGINES`, `COMPUTE_DEVICES`, `DUBBING_DEFAULTS`) match Python `dobstudio_engine.protocol` 1:1.
+6. **Zero circular dependencies**: Acyclic import graphs across all TypeScript and Python modules.
+7. **CSS cascade layer discipline**: `app/src/styles.css` contains zero unlayered style blocks outside `@layer base, layout, components, motion, responsive`.
+8. **Compiler strictness**: `strict`, `noUncheckedIndexedAccess`, `noUnusedLocals`, and `noUnusedParameters` enabled across `core`, `app`, and `app/electron`.
+

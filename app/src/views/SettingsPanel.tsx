@@ -250,9 +250,7 @@ export function SettingsPanel({
           </button>
         </div>
 
-        <p className="muted">
-          设置保存在当前用户的 DobStudio 工作目录。
-        </p>
+        <p className="muted">设置保存在当前用户的 DobStudio 工作目录。</p>
       </div>
 
       <div className="panel">

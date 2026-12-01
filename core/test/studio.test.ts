@@ -351,12 +351,17 @@ test("engineClient builds canonical manifests and parses versioned JSONL events"
     parseEngineEvent('{"version":1,"type":"error","message":"boom"}'),
     { version: 1, type: "error", message: "boom" },
   );
-  assert.equal(parseEngineEvent('{"version":2,"type":"stage","stage":"x"}'), undefined);
+  assert.equal(
+    parseEngineEvent('{"version":2,"type":"stage","stage":"x"}'),
+    undefined,
+  );
   assert.equal(parseEngineEvent("plain diagnostic log line"), undefined);
 });
 
 test("shared llm helpers and generic reindex preserve cue fields", () => {
-  const candidates = extractJsonCandidates('Here:\n```json\n[{"i":1,"t":"ok"}]\n```');
+  const candidates = extractJsonCandidates(
+    'Here:\n```json\n[{"i":1,"t":"ok"}]\n```',
+  );
   assert.ok(candidates.some((c) => c === '[{"i":1,"t":"ok"}]'));
   assert.equal(isRecord({ a: 1 }), true);
   assert.equal(isRecord([]), false);

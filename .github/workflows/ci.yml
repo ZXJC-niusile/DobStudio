@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Architecture guardrails
+        env:
+          DOBSTUDIO_PYTHON: python3
+        run: npm run check:arch
+
+      - name: Formatting check
+        run: npm run format:check
+
+      - name: Core & App unit tests
+        run: npm test
+
+      - name: Python engine protocol & preflight tests
+        env:
+          DOBSTUDIO_PYTHON: python3
+        run: python3 -m unittest discover -s engine/tests -v
+
+      - name: Production build
+        run: npm run build
+
+      - name: Website check
+        run: |
+          python3 website/check.py
+          node --check website/dist/site.js

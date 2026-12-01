@@ -169,9 +169,7 @@ export function registerStudioIpc(deps: StudioIpcDeps): void {
         .jobs()
         .some((j) => j.status === "running" || j.status === "queued")
     ) {
-      throw new Error(
-        "Finish or cancel tasks before installing runtime tools",
-      );
+      throw new Error("Finish or cancel tasks before installing runtime tools");
     }
     if (!isWhisperModel(model)) throw new Error("Unknown model");
     installing = true;

@@ -5,7 +5,10 @@ import {
   type TaskRequest,
 } from "@dobstudio/core/studio/contracts";
 import { api, type Act } from "./bridge";
-import { readEditingPosition, rememberEditingPosition } from "./editingPosition";
+import {
+  readEditingPosition,
+  rememberEditingPosition,
+} from "./editingPosition";
 import type { Route } from "./routes";
 
 export function useStudioSession() {
@@ -51,7 +54,7 @@ export function useStudioSession() {
     [dirty],
   );
 
-  const act: Act = useCallback(async <T,>(fn: () => Promise<T>) => {
+  const act: Act = useCallback(async <T>(fn: () => Promise<T>) => {
     setError("");
     setMessage("");
     try {

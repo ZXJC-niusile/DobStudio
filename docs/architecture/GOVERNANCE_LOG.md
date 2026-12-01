@@ -31,7 +31,7 @@
 | E-14 | Frontend | `App.tsx` (449L) mixes session state, 3 parallel route tables, inline TasksView, ImportLinkDialog, dead empty eyebrow JSX, duplicated search shortcut | Batch 6A | Done |
 | E-15 | Frontend | `editingPosition.tsx` mixes localStorage persistence, timecode formatter, and React `TrackStrip` component | Batch 6A | Done |
 | E-16 | CSS | `styles.css` (2419L) has 665 lines of unlayered EOF overrides duplicating 94 selectors and subverting `@layer base, layout, components, motion` | Batch 6B | Done |
-| E-17 | Guardrails | No automated architecture boundary / cycle / cross-language parity / CSS layer checks; no GitHub Actions CI for core/app/engine | Batch 7 | Pending |
+| E-17 | Guardrails | No automated architecture boundary / cycle / cross-language parity / CSS layer checks; no GitHub Actions CI for core/app/engine | Batch 7 | Done |
 
 ## Deferred / Product Decisions (Do Not Break)
 
@@ -47,4 +47,5 @@
 - **Batch 4**: Centralized Python engine constants in `protocol.py`, unified model directory validation in `cosyvoice_adapter.py`, decomposed `worker.py:render()` into cohesive stage helpers (`c096a8b`).
 - **Batch 5**: Separated Electron main process into `main.ts` (lifecycle), `ipc.ts` (sender-verified IPC router + scoped `installing` lock + trimmed source check), and `smoke.ts` (isolated `--smoke` runner) (`221aaa2`).
 - **Batch 6A**: Decomposed frontend into canonical `routes.ts`, `useStudioSession.ts`, `TasksView.tsx`, `ImportLinkDialog.tsx`, pure `editingPosition.ts`, and `components/TrackStrip.tsx` (`2794bd6`).
-- **Batch 6B**: Consolidated `app/src/styles.css` from 2,431 lines to 1,197 lines (-50.8%) inside `@layer base, layout, components, motion, responsive`; eliminated 665 lines of unlayered EOF overrides and duplicate responsive media blocks; fixed `.project-list` list-view override bug and restored `.art-1..3` card gradients; verified pixel parity across all 12 Electron UI screens.
+- **Batch 6B**: Consolidated `app/src/styles.css` inside `@layer base, layout, components, motion, responsive`; eliminated 665 lines of unlayered EOF overrides and duplicate responsive media blocks; fixed `.project-list` list-view override bug and restored `.art-1..3` card gradients (`b7c164b`).
+- **Batch 7**: Added zero-dependency `scripts/check-architecture.mjs` (`npm run check:arch`, wired into `npm run verify`), `npm run format:check`, and `.github/workflows/ci.yml`; verified 0 unused symbols, 0 cycles, browser-safe boundaries, IPC & TS↔Python protocol parity, and CSS layer discipline across all 48 TS/TSX + 9 Python files.
