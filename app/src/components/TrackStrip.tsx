@@ -1,34 +1,6 @@
 import type { BilingualCue } from "@dobstudio/core/studio/contracts";
-const storageKey = "dobstudio.editing-position";
-interface EditingPosition {
-  projectId: string;
-  cueIndex: number;
-}
-export function readEditingPosition(): EditingPosition | undefined {
-  try {
-    const p = JSON.parse(localStorage.getItem(storageKey) || "null");
-    if (
-      p &&
-      typeof p.projectId === "string" &&
-      Number.isInteger(p.cueIndex) &&
-      p.cueIndex >= 0
-    )
-      return p;
-  } catch {
-    /* Storage may be unavailable. */
-  }
-}
-export function rememberEditingPosition(projectId: string, cueIndex = 0) {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify({ projectId, cueIndex }));
-  } catch {
-    /* Editing remains available without local preferences. */
-  }
-}
-export function timecode(ms: number) {
-  const total = Math.max(0, Math.floor(ms));
-  return `${String(Math.floor(total / 3600000)).padStart(2, "0")}:${String(Math.floor(total / 60000) % 60).padStart(2, "0")}:${String(Math.floor(total / 1000) % 60).padStart(2, "0")}.${String(total % 1000).padStart(3, "0")}`;
-}
+import { timecode } from "../editingPosition";
+
 export function TrackStrip({
   cues,
   selected,

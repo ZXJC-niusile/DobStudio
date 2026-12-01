@@ -1,9 +1,9 @@
 import {
   readEditingPosition,
   rememberEditingPosition,
-  TrackStrip,
   timecode,
 } from "../editingPosition";
+import { TrackStrip } from "../components/TrackStrip";
 import { MediaPreview } from "./MediaPreview";
 import { useEffect, useRef, useState } from "react";
 import {
