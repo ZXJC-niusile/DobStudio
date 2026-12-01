@@ -50,6 +50,10 @@ export function isWhisperModel(value: unknown): value is WhisperModel {
   );
 }
 
+export function formatErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
 export interface ProviderPreset {
   id: string;
   name: string;

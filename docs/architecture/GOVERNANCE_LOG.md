@@ -20,12 +20,12 @@
 | E-03 | SSOT | IPC channel names (`studio:*`, `studio:changed`) string-duplicated across `main.ts`, `preload.cts` | Batch 2 & 5 | In Progress |
 | E-04 | Boundary | No browser-safe `@dobstudio/core/studio/contracts` subpath export; UI imports types from Node barrel | Batch 2 | Done |
 | E-05 | Bug/SSOT | `SettingsPanel.tsx` hand-constructs preset config instead of calling `configFromPreset()`, breaking local presets (`apiKey` empty rejected by `validateSettings`) | Batch 2 | Done |
-| E-06 | Dead Code | 9 unused imports/variables in `core/src/` (`run` x5, `ffprobe`, `dirname`, `cleanupTranscribeArtifacts`, `code`); `noUnusedLocals` disabled | Batch 3 | Pending |
-| E-07 | Duplicate | `clips.ts:probeDurationSec` duplicates `asr.ts:mediaDurationSec` | Batch 3 | Pending |
-| E-08 | Duplicate | `highlights.ts:jsonCandidates` & `isRecord` duplicate `translator.ts`; inverted dependency `providers.ts`/`highlights.ts` → `translator.ts` | Batch 3 | Pending |
-| E-09 | Duplicate | `merge.ts:renumber` duplicates `srt.ts:reindex`; inline `.map((c,i)=>({...c,index:i+1}))` in `executor.ts` & `main.ts` | Batch 3 | Pending |
-| E-10 | Duplicate | FFmpeg video export flags duplicated between `clips.ts:burnSubtitles` and `studio/executor.ts` | Batch 3 | Pending |
-| E-11 | Shallow/Boundary | TS ↔ Python worker boundary split across `preflight.ts` and untyped inline code in `executor.ts` | Batch 3 | Pending |
+| E-06 | Dead Code | 9 unused imports/variables in `core/src/` (`run` x5, `ffprobe`, `dirname`, `cleanupTranscribeArtifacts`, `code`); `noUnusedLocals` disabled | Batch 3 | Done |
+| E-07 | Duplicate | `clips.ts:probeDurationSec` duplicates `asr.ts:mediaDurationSec` | Batch 3 | Done |
+| E-08 | Duplicate | `highlights.ts:jsonCandidates` & `isRecord` duplicate `translator.ts`; inverted dependency `providers.ts`/`highlights.ts` → `translator.ts` | Batch 3 | Done |
+| E-09 | Duplicate | `merge.ts:renumber` duplicates `srt.ts:reindex`; inline `.map((c,i)=>({...c,index:i+1}))` in `executor.ts` & `main.ts` | Batch 3 | Done |
+| E-10 | Duplicate | FFmpeg video export flags duplicated between `clips.ts:burnSubtitles` and `studio/executor.ts` | Batch 3 | Done |
+| E-11 | Shallow/Boundary | TS ↔ Python worker boundary split across `preflight.ts` and untyped inline code in `executor.ts` | Batch 3 | Done |
 | E-12 | Engine | `worker.py:render()` is a 175-line monolith with duplicated ffprobe & ffmpeg mux calls and magic literals; `cosyvoice_adapter.py` skips `validate_model_directory` | Batch 4 | Pending |
 | E-13 | Electron | `main.ts` (324L) mixes lifecycle, IPC handlers, hoisted `installing` flag, pre-trim URL validation bug, and 80L `--smoke` harness | Batch 5 | Pending |
 | E-14 | Frontend | `App.tsx` (449L) mixes session state, 3 parallel route tables, inline TasksView, ImportLinkDialog, dead empty eyebrow JSX, duplicated search shortcut | Batch 6A | Pending |
@@ -42,4 +42,5 @@
 ## Round Progress
 
 - **Batch 1**: Baseline verified & living architecture docs initialized (`23728f2`).
-- **Batch 2**: Consolidated domain enums, defaults, IPC channel registry, and browser-safe `@dobstudio/core/studio/contracts`; migrated Core, Electron, and Renderer; fixed `SettingsPanel` local preset handling via `configFromPreset()`. All 6 verification suites pass.
+- **Batch 2**: Consolidated domain enums, defaults, IPC channel registry, and browser-safe `@dobstudio/core/studio/contracts`; migrated Core, Electron, and Renderer; fixed `SettingsPanel` local preset handling via `configFromPreset()` (`af41a8a`).
+- **Batch 3**: Eliminated 9 unused symbols + enabled `noUnusedLocals`/`noUnusedParameters`; extracted `llm.ts` & `studio/engineClient.ts` (deleted `preflight.ts`); unified `mediaDurationSec`, generic `reindex`, and `exportVideo`. Core 181/181, App 4/4, smoke/editor/ui PASS.

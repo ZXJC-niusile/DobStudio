@@ -130,7 +130,7 @@ export function run(
       reject(error);
     });
 
-    child.on("close", (code: number | null) => {
+    child.on("close", () => {
       // Flush any trailing partial line.
       if (outBuffer.partial !== "") {
         stdoutLines.push(outBuffer.partial);

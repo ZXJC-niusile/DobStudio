@@ -7,8 +7,9 @@
  * network: enumerating a provider's models, and verifying a key end to end.
  */
 
+import { formatErrorMessage } from "./catalog.ts";
 import type { ProviderConfig } from "./types.ts";
-import { chatCompletion } from "./translator.ts";
+import { chatCompletion } from "./llm.ts";
 
 export {
   PROVIDER_PRESETS,
@@ -101,7 +102,7 @@ export async function testConnection(
   } catch (error) {
     return {
       ok: false,
-      message: error instanceof Error ? error.message : String(error),
+      message: formatErrorMessage(error),
       latencyMs: Date.now() - startedAt,
     };
   }

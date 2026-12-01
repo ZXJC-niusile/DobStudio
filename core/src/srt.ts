@@ -180,7 +180,7 @@ export function mergeByIndex(
   });
 }
 
-/** Re-index cues so `index` is dense and 1-based. */
-export function reindex(cues: readonly Cue[]): Cue[] {
+/** Re-index cues so `index` is dense and 1-based while preserving extra fields. */
+export function reindex<T extends Cue>(cues: readonly T[]): T[] {
   return cues.map((cue, i) => ({ ...cue, index: i + 1 }));
 }

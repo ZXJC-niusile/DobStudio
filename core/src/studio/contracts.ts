@@ -11,6 +11,7 @@ import {
   APP_VERSION_LABEL,
   ASPECT_RATIOS,
   WHISPER_MODEL_IDS,
+  formatErrorMessage,
   isWhisperModel,
 } from "../catalog.ts";
 import type {
@@ -21,7 +22,13 @@ import type {
   WhisperModel,
 } from "../types.ts";
 
-export { APP_VERSION_LABEL, ASPECT_RATIOS, WHISPER_MODEL_IDS, isWhisperModel };
+export {
+  APP_VERSION_LABEL,
+  ASPECT_RATIOS,
+  WHISPER_MODEL_IDS,
+  formatErrorMessage,
+  isWhisperModel,
+};
 export type {
   AspectRatioOption,
   BilingualCue,
@@ -185,10 +192,6 @@ export function isOneOf<T extends string>(
   candidate: unknown,
 ): candidate is T {
   return typeof candidate === "string" && (values as readonly string[]).includes(candidate);
-}
-
-export function formatErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }
 
 export function validateCues(value: unknown): asserts value is BilingualCue[] {

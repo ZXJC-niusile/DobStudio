@@ -6,6 +6,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import {
   BINARY_NAMES,
+  reindex,
   run,
   Sidecar,
   parseSrt,
@@ -90,10 +91,7 @@ app
       return jobs.save(
         id,
         revision,
-        parseSrt(await readFile(path, "utf8")).map((c, i) => ({
-          ...c,
-          index: i + 1,
-        })),
+        reindex(parseSrt(await readFile(path, "utf8"))),
       );
     });
     register("mediaUrl", async (id) => {

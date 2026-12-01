@@ -11,7 +11,6 @@ import { existsSync, readdirSync } from "node:fs";
 import { basename, join } from "node:path";
 import { readdir, rm } from "node:fs/promises";
 
-import { run } from "./proc.ts";
 import type { Sidecar } from "./sidecar.ts";
 import type {
   Container,
@@ -183,7 +182,6 @@ export async function probeLocal(
     throw new Error(`No such file: ${path}`);
   }
 
-  const ffprobe = await sidecar.ensureBinary("ffprobe");
   const result = await sidecar.run(
     "ffprobe",
     [

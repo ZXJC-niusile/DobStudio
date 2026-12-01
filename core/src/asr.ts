@@ -13,7 +13,6 @@ import { audioCodecArgs } from "./audioFormat.ts";
 import type { AudioFormat } from "./types.ts";
 import { readFile, rm } from "node:fs/promises";
 
-import { run } from "./proc.ts";
 import type { Sidecar } from "./sidecar.ts";
 import type { Cue, TranscribeOptions } from "./types.ts";
 import { parseSrt } from "./srt.ts";
