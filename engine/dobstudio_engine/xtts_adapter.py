@@ -3,13 +3,13 @@ from pathlib import Path
 from .preflight import validate_model_directory
 from .runtime import legacy_torch_load
 
+
 class Synthesizer:
     def __init__(self, model_path, device, target_language='zh'):
         self.device = device
         self.target_language = target_language or 'zh'
-        self.model_path = model_path
-        self._model = None
         self.model_path = str(validate_model_directory('xtts', model_path))
+        self._model = None
 
     def _load_model(self):
         if self._model is not None:
@@ -35,5 +35,5 @@ class Synthesizer:
             text=text,
             speaker_wav=str(reference),
             language=lang,
-            file_path=str(output)
+            file_path=str(output),
         )

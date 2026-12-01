@@ -59,3 +59,9 @@ class PreflightTests(unittest.TestCase):
         result=subprocess.run([sys.executable,'-m','dobstudio_engine','--preflight','--engine','xtts','--model-path',str(self.root/'missing')],env=env,capture_output=True,text=True)
         self.assertEqual(result.returncode,1)
         self.assertEqual(json.loads(result.stdout)['type'],'error')
+
+    def test_cosyvoice_adapter_validates_directory_before_torch_import(self):
+        from dobstudio_engine.cosyvoice_adapter import Synthesizer as CosySynthesizer
+        with self.assertRaisesRegex(ValueError, 'not a CosyVoice'):
+            CosySynthesizer(str(self.root), 'cpu')
+        self.assertNotIn('torch', sys.modules)
