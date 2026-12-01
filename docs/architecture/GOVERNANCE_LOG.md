@@ -17,7 +17,7 @@
 |---|---|---|---|---|
 | E-01 | SSOT | `WHISPER_MODELS` / model list hardcoded in 5 files (`types.ts`, `catalog.ts`, `contracts.ts`, `main.ts`, `SubtitlePanel.tsx`) | Batch 2 | Done |
 | E-02 | SSOT | `TTS_ENGINES`, `COMPUTE_DEVICES`, `EXPORT_AUDIO_SOURCES`, `ASPECT_RATIOS`, `PICKER_KINDS` duplicated as inline unions/arrays across Core, Electron, UI | Batch 2 | Done |
-| E-03 | SSOT | IPC channel names (`studio:*`, `studio:changed`) string-duplicated across `main.ts`, `preload.cts` | Batch 2 & 5 | In Progress |
+| E-03 | SSOT | IPC channel names (`studio:*`, `studio:changed`) string-duplicated across `main.ts`, `preload.cts` | Batch 2 & 5 | Done |
 | E-04 | Boundary | No browser-safe `@dobstudio/core/studio/contracts` subpath export; UI imports types from Node barrel | Batch 2 | Done |
 | E-05 | Bug/SSOT | `SettingsPanel.tsx` hand-constructs preset config instead of calling `configFromPreset()`, breaking local presets (`apiKey` empty rejected by `validateSettings`) | Batch 2 | Done |
 | E-06 | Dead Code | 9 unused imports/variables in `core/src/` (`run` x5, `ffprobe`, `dirname`, `cleanupTranscribeArtifacts`, `code`); `noUnusedLocals` disabled | Batch 3 | Done |
@@ -27,7 +27,7 @@
 | E-10 | Duplicate | FFmpeg video export flags duplicated between `clips.ts:burnSubtitles` and `studio/executor.ts` | Batch 3 | Done |
 | E-11 | Shallow/Boundary | TS ↔ Python worker boundary split across `preflight.ts` and untyped inline code in `executor.ts` | Batch 3 | Done |
 | E-12 | Engine | `worker.py:render()` is a 175-line monolith with duplicated ffprobe & ffmpeg mux calls and magic literals; `cosyvoice_adapter.py` skips `validate_model_directory` | Batch 4 | Done |
-| E-13 | Electron | `main.ts` (324L) mixes lifecycle, IPC handlers, hoisted `installing` flag, pre-trim URL validation bug, and 80L `--smoke` harness | Batch 5 | Pending |
+| E-13 | Electron | `main.ts` (324L) mixes lifecycle, IPC handlers, hoisted `installing` flag, pre-trim URL validation bug, and 80L `--smoke` harness | Batch 5 | Done |
 | E-14 | Frontend | `App.tsx` (449L) mixes session state, 3 parallel route tables, inline TasksView, ImportLinkDialog, dead empty eyebrow JSX, duplicated search shortcut | Batch 6A | Pending |
 | E-15 | Frontend | `editingPosition.tsx` mixes localStorage persistence, timecode formatter, and React `TrackStrip` component | Batch 6A | Pending |
 | E-16 | CSS | `styles.css` (2419L) has 665 lines of unlayered EOF overrides duplicating 94 selectors and subverting `@layer base, layout, components, motion` | Batch 6B | Pending |
@@ -44,4 +44,5 @@
 - **Batch 1**: Baseline verified & living architecture docs initialized (`23728f2`).
 - **Batch 2**: Consolidated domain enums, defaults, IPC channel registry, and browser-safe `@dobstudio/core/studio/contracts`; migrated Core, Electron, and Renderer; fixed `SettingsPanel` local preset handling via `configFromPreset()` (`af41a8a`).
 - **Batch 3**: Eliminated 9 unused symbols + enabled `noUnusedLocals`/`noUnusedParameters`; extracted `llm.ts` & `studio/engineClient.ts` (deleted `preflight.ts`); unified `mediaDurationSec`, generic `reindex`, and `exportVideo` (`5a067ff`).
-- **Batch 4**: Centralized Python engine constants in `protocol.py`, unified model directory validation in `cosyvoice_adapter.py`, decomposed `worker.py:render()` into cohesive stage helpers (`probe_duration`, `mux_video_audio`, `_validate_inputs`, `_separate_background`, `_create_synthesizer`, `_synthesize_dubbing_track`, `_mix_dubbing_with_bgm`). Python 19/19 + smoke PASS.
+- **Batch 4**: Centralized Python engine constants in `protocol.py`, unified model directory validation in `cosyvoice_adapter.py`, decomposed `worker.py:render()` into cohesive stage helpers (`c096a8b`).
+- **Batch 5**: Separated Electron main process into `main.ts` (lifecycle), `ipc.ts` (sender-verified IPC router + scoped `installing` lock + trimmed source check), and `smoke.ts` (isolated `--smoke` runner). All 6 verification suites PASS.
