@@ -17,6 +17,10 @@
     "./studio": {
       "types": "./dist/studio/index.d.ts",
       "import": "./dist/studio/index.js"
+    },
+    "./studio/contracts": {
+      "types": "./dist/studio/contracts.d.ts",
+      "import": "./dist/studio/contracts.js"
     }
   },
   "files": [

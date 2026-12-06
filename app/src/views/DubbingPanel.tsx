@@ -1,5 +1,11 @@
 import { useState } from "react";
-import type { Project, TaskRequest, Settings } from "@dobstudio/core/studio";
+import {
+  DUBBING_DEFAULTS,
+  type Project,
+  type Settings,
+  type TaskRequest,
+  type TtsEngine,
+} from "@dobstudio/core/studio/contracts";
 import { api, type Act } from "../bridge";
 
 export function DubbingPanel({
@@ -15,16 +21,20 @@ export function DubbingPanel({
   submit: (r: TaskRequest) => Promise<void>;
   settings?: Settings;
 }) {
-  const [engine, setEngine] = useState<"cosyvoice" | "xtts">(
-    settings?.defaultTtsEngine || "cosyvoice",
+  const [engine, setEngine] = useState<TtsEngine>(
+    settings?.defaultTtsEngine ?? DUBBING_DEFAULTS.engine,
   );
   const [referencePath, setPath] = useState("");
   const [referenceText, setText] = useState("");
   const [referenceLanguage, setLanguage] = useState("zh");
   const [targetLanguage, setTarget] = useState("zh");
-  const [separateBgm, setSeparateBgm] = useState(false);
-  const [ducking, setDucking] = useState(true);
-  const [bgmVolume, setBgmVolume] = useState(0.3);
+  const [separateBgm, setSeparateBgm] = useState<boolean>(
+    DUBBING_DEFAULTS.separateBgm,
+  );
+  const [ducking, setDucking] = useState<boolean>(DUBBING_DEFAULTS.ducking);
+  const [bgmVolume, setBgmVolume] = useState<number>(
+    DUBBING_DEFAULTS.bgmVolume,
+  );
 
   return (
     <div className="split">
@@ -253,8 +263,7 @@ export function DubbingPanel({
         </div>
 
         <p className="muted">
-          首次使用需在运行设置中配置对应 Python
-          环境与模型路径。
+          首次使用需在运行设置中配置对应 Python 环境与模型路径。
         </p>
       </div>
     </div>

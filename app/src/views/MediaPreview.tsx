@@ -1,6 +1,6 @@
 import { Icon } from "../visuals";
 import { useEffect, useRef, useState } from "react";
-import type { BilingualCue } from "@dobstudio/core";
+import type { BilingualCue } from "@dobstudio/core/studio/contracts";
 import { api } from "../bridge";
 
 /** Video player synced with project cues and subtitle timeline. */

@@ -26,7 +26,7 @@ import { basename, join } from "node:path";
 import { pipeline } from "node:stream/promises";
 
 import { run, type Launcher, type RunOptions, type RunResult } from "./proc.ts";
-import { WHISPER_MODELS } from "./catalog.ts";
+import { APP_USER_AGENT, BINARY_NAMES, WHISPER_MODELS } from "./catalog.ts";
 import type {
   BinaryName,
   BinaryStatus,
@@ -162,9 +162,8 @@ export class Sidecar {
   }
 
   async status(): Promise<BinaryStatus[]> {
-    const names: BinaryName[] = ["yt-dlp", "ffmpeg", "ffprobe", "whisper"];
     const out: BinaryStatus[] = [];
-    for (const name of names) {
+    for (const name of BINARY_NAMES) {
       const path = this.pathFor(name);
       const present = existsSync(path);
       let version: string | undefined;
@@ -246,7 +245,7 @@ export class Sidecar {
     const response = await fetch(url, {
       signal: this.options.signal,
       redirect: "follow",
-      headers: { "User-Agent": "dobstudio/0.1" },
+      headers: { "User-Agent": APP_USER_AGENT },
     });
     if (!response.ok || !response.body) {
       throw new Error(`GET ${url} failed: HTTP ${response.status}`);

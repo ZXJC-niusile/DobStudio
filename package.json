@@ -15,8 +15,10 @@
     "start": "npm run start -w @dobstudio/app",
     "smoke": "npm run smoke -w @dobstudio/app",
     "package": "npm run build && npm run package -w @dobstudio/app",
-    "verify": "npm run typecheck && npm test && npm run build && npm run smoke && npm run test:editor",
-    "format": "prettier --write \"app/**/*.{ts,tsx,cts,css,json,html,yml}\" \"core/src/studio/**/*.ts\" core/test/studio.test.ts",
+    "check:arch": "node scripts/check-architecture.mjs",
+    "verify": "npm run typecheck && npm run check:arch && npm test && npm run build && npm run smoke && npm run test:editor",
+    "format": "prettier --write \"app/**/*.{ts,tsx,cts,css,json,html,yml}\" \"core/src/studio/**/*.ts\" core/test/studio.test.ts scripts/check-architecture.mjs",
+    "format:check": "prettier --check \"app/**/*.{ts,tsx,cts,css,json,html,yml}\" \"core/src/studio/**/*.ts\" core/test/studio.test.ts scripts/check-architecture.mjs",
     "test:engine": "python -m unittest discover -s engine/tests -v",
     "test:editor": "electron app/test/editor-save.cjs",
     "test:ui": "electron app/test/ui-smoke.cjs"

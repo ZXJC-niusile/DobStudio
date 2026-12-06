@@ -1,13 +1,21 @@
 import {
   readEditingPosition,
   rememberEditingPosition,
-  TrackStrip,
   timecode,
 } from "../editingPosition";
+import { TrackStrip } from "../components/TrackStrip";
 import { MediaPreview } from "./MediaPreview";
 import { useEffect, useRef, useState } from "react";
-import type { Project, TaskRequest } from "@dobstudio/core/studio";
-import type { BilingualCue, WhisperModel } from "@dobstudio/core";
+import {
+  EXPORT_DEFAULTS,
+  WHISPER_MODEL_IDS,
+  type AspectRatioOption,
+  type BilingualCue,
+  type ExportAudioSource,
+  type Project,
+  type TaskRequest,
+  type WhisperModel,
+} from "@dobstudio/core/studio/contracts";
 import { api, type Act } from "../bridge";
 import { useVirtualRows } from "../useVirtualList";
 
@@ -32,12 +40,14 @@ export function SubtitlePanel({
   const locked = busy || saving;
   const [model, setModel] = useState<WhisperModel>("base");
   const [target, setTarget] = useState("");
-  const [audioSource, setAudioSource] = useState<
-    "original" | "dubbing" | "dubbing-with-bgm"
-  >("original");
-  const [burnSubtitles, setBurnSubtitles] = useState(true);
-  const [aspectRatio, setAspectRatio] = useState<"original" | "16:9" | "9:16">(
-    "original",
+  const [audioSource, setAudioSource] = useState<ExportAudioSource>(
+    EXPORT_DEFAULTS.audioSource,
+  );
+  const [burnSubtitles, setBurnSubtitles] = useState<boolean>(
+    EXPORT_DEFAULTS.burnSubtitles,
+  );
+  const [aspectRatio, setAspectRatio] = useState<AspectRatioOption>(
+    EXPORT_DEFAULTS.aspectRatio,
   );
   const [seek, setSeek] = useState<{ ms: number; sequence: number } | null>(
     null,
@@ -111,14 +121,7 @@ export function SubtitlePanel({
               value={model}
               onChange={(e) => setModel(e.target.value as WhisperModel)}
             >
-              {[
-                "tiny",
-                "base",
-                "small",
-                "medium",
-                "large-v3",
-                "large-v3-turbo",
-              ].map((m) => (
+              {WHISPER_MODEL_IDS.map((m) => (
                 <option key={m}>{m}</option>
               ))}
             </select>
@@ -194,9 +197,7 @@ export function SubtitlePanel({
             <select
               value={audioSource}
               onChange={(e) =>
-                setAudioSource(
-                  e.target.value as "original" | "dubbing" | "dubbing-with-bgm",
-                )
+                setAudioSource(e.target.value as ExportAudioSource)
               }
             >
               <option value="original">原视频音轨</option>
@@ -210,7 +211,7 @@ export function SubtitlePanel({
             <select
               value={aspectRatio}
               onChange={(e) =>
-                setAspectRatio(e.target.value as "original" | "16:9" | "9:16")
+                setAspectRatio(e.target.value as AspectRatioOption)
               }
             >
               <option value="original">原比例 (保持原画幅)</option>

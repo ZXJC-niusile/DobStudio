@@ -10,11 +10,10 @@
 
 import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
-import { basename, dirname, join } from "node:path";
+import { basename, join } from "node:path";
 
 import {
   audioPathFor,
-  cleanupTranscribeArtifacts,
   extractAudio,
   transcribe,
   transcriptBaseFor,
@@ -22,10 +21,10 @@ import {
 import { download, isLocalPath, probe, probeLocal } from "./downloader.ts";
 import { renderAss } from "./ass.ts";
 import { resolveAudioFormat } from "./audioFormat.ts";
+import { formatErrorMessage } from "./catalog.ts";
 import { fetchCover } from "./cover.ts";
 import { extractHighlights } from "./highlights.ts";
 import { dropOverlaps, mergeBilingual, splitLongLines, summarise, toFlatBilingual } from "./merge.ts";
-import { run } from "./proc.ts";
 import {
   CheckpointStore,
   fingerprint,
@@ -34,7 +33,7 @@ import {
   type Checkpoint,
 } from "./resume.ts";
 import type { Sidecar } from "./sidecar.ts";
-import { serializeSrt } from "./srt.ts";
+import { parseSrt, serializeSrt } from "./srt.ts";
 import { translateCues } from "./translator.ts";
 import type {
   Cue,
@@ -46,7 +45,6 @@ import type {
   PipelineResult,
   PipelineStage,
 } from "./types.ts";
-import { parseSrt } from "./srt.ts";
 
 export interface PipelineDeps {
   sidecar: Sidecar;
@@ -348,7 +346,7 @@ export async function runPipeline(
     emit({ type: "done", result });
     return result;
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const message = formatErrorMessage(error);
     if (signal?.aborted) {
       setStage("cancelled");
       log("warn", "Cancelled by user.");

@@ -9,6 +9,7 @@
  *    re-deriving each sub-cue's duration from its share of the characters.
  */
 
+import { reindex } from "./srt.ts";
 import type { BilingualCue, Cue } from "./types.ts";
 
 /** Pair source cues with translations by position. */
@@ -209,10 +210,8 @@ function wrapWords(line: string, maxChars: number): string[] {
   return out;
 }
 
-/** Re-index cues so `index` is dense and 1-based. */
-export function renumber(cues: readonly Cue[]): Cue[] {
-  return cues.map((cue, i) => ({ ...cue, index: i + 1 }));
-}
+/** Re-index cues so `index` is dense and 1-based (canonical alias of `reindex`). */
+export const renumber = reindex;
 
 /** Drop cues that overlap the previous one's end (ASR artefacts). */
 export function dropOverlaps(cues: readonly BilingualCue[]): BilingualCue[] {

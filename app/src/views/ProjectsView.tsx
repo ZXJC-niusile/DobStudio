@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Project, Job } from "@dobstudio/core/studio";
+import type { Project, Job } from "@dobstudio/core/studio/contracts";
 import { Icon, PrismScene } from "../visuals";
 import { readEditingPosition, timecode } from "../editingPosition";
 export function ProjectsView({

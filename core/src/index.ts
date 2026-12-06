@@ -14,6 +14,7 @@ export * from "./glossary.ts";
 export * from "./sidecar.ts";
 export * from "./downloader.ts";
 export * from "./asr.ts";
+export * from "./llm.ts";
 export * from "./translator.ts";
 export * from "./ass.ts";
 export * from "./merge.ts";

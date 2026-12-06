@@ -16,8 +16,9 @@ import { existsSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { mkdir } from "node:fs/promises";
 
-import { run } from "./proc.ts";
+import { mediaDurationSec } from "./asr.ts";
 import type { Sidecar } from "./sidecar.ts";
+import type { AspectRatioOption } from "./types.ts";
 
 export type CutMode = "copy" | "reencode";
 
@@ -48,7 +49,7 @@ export async function cutClip(
     throw new Error(`input not found: ${request.inputPath}`);
   }
 
-  const totalMs = Math.round(((await probeDurationSec(sidecar, request.inputPath)) ?? 0) * 1000);
+  const totalMs = Math.round(((await mediaDurationSec(sidecar, request.inputPath)) ?? 0) * 1000);
   let startMs = Math.max(0, Math.round(request.startMs));
   let endMs = Math.round(request.endMs);
   let clamped = false;
@@ -120,7 +121,7 @@ export async function cutClip(
  * Generate a scale and pad filter for 16:9 or 9:16 aspect ratios.
  */
 export function aspectRatioFilter(
-  ratio?: "original" | "16:9" | "9:16",
+  ratio?: AspectRatioOption,
 ): string | undefined {
   if (ratio === "16:9") {
     return "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:black";
@@ -131,19 +132,32 @@ export function aspectRatioFilter(
   return undefined;
 }
 
-/** Burn a subtitle file into a full-length video. */
-export async function burnSubtitles(
+export interface ExportVideoRequest {
+  inputPath: string;
+  outputPath: string;
+  /** Optional `.ass` or `.srt` path to burn into the video stream. */
+  subtitlePath?: string;
+  aspectRatio?: AspectRatioOption;
+  signal?: AbortSignal;
+}
+
+/**
+ * Canonical full-length video export via FFmpeg.
+ *
+ * Copies streams untouched when neither subtitle burn-in nor aspect-ratio
+ * conversion is requested; otherwise applies the composed filter chain with
+ * H.264 re-encoding and lossless audio stream copy.
+ */
+export async function exportVideo(
   sidecar: Sidecar,
-  inputPath: string,
-  subtitlePath: string,
-  outputPath: string,
-  signal?: AbortSignal,
-  aspectRatio?: "original" | "16:9" | "9:16",
+  request: ExportVideoRequest,
 ): Promise<string> {
   const filters: string[] = [];
-  const ratioFilter = aspectRatioFilter(aspectRatio);
+  const ratioFilter = aspectRatioFilter(request.aspectRatio);
   if (ratioFilter) filters.push(ratioFilter);
-  filters.push(subtitleFilter(subtitlePath));
+  if (request.subtitlePath !== undefined) {
+    filters.push(subtitleFilter(request.subtitlePath));
+  }
 
   const args = [
     "-y",
@@ -152,29 +166,54 @@ export async function burnSubtitles(
     "error",
     "-nostdin",
     "-i",
-    inputPath,
-    "-vf",
-    filters.join(","),
-    "-c:v",
-    "libx264",
-    "-preset",
-    "veryfast",
-    "-crf",
-    "20",
-    "-c:a",
-    "copy",
-    "-movflags",
-    "+faststart",
-    outputPath,
+    request.inputPath,
   ];
+  if (filters.length > 0) {
+    args.push(
+      "-vf",
+      filters.join(","),
+      "-c:v",
+      "libx264",
+      "-preset",
+      "veryfast",
+      "-crf",
+      "20",
+      "-c:a",
+      "copy",
+    );
+  } else {
+    args.push("-c", "copy");
+  }
+  args.push("-movflags", "+faststart", request.outputPath);
+
   const result = await sidecar.run("ffmpeg", args, {
     timeoutMs: 60 * 60 * 1000,
-    signal,
+    signal: request.signal,
   });
   if (result.code !== 0) {
-    throw new Error(`ffmpeg burn-in failed: ${result.stderr.slice(0, 600)}`);
+    const verb =
+      request.subtitlePath !== undefined ? "ffmpeg burn-in" : "ffmpeg export";
+    throw new Error(`${verb} failed: ${result.stderr.slice(0, 600)}`);
   }
-  return outputPath;
+  return request.outputPath;
+}
+
+/** Burn a subtitle file into a full-length video. */
+export async function burnSubtitles(
+  sidecar: Sidecar,
+  inputPath: string,
+  subtitlePath: string,
+  outputPath: string,
+  signal?: AbortSignal,
+  aspectRatio?: AspectRatioOption,
+): Promise<string> {
+  return exportVideo(sidecar, {
+    inputPath,
+    outputPath,
+    subtitlePath,
+    aspectRatio,
+    signal,
+  });
 }
 
 /**
@@ -192,25 +231,6 @@ export function subtitleFilter(subtitlePath: string): string {
     return `ass='${normalised.replace(/'/g, "\\'")}'`;
   }
   return `subtitles='${normalised.replace(/'/g, "\\'")}'`;
-}
-
-async function probeDurationSec(sidecar: Sidecar, path: string): Promise<number | undefined> {
-  const result = await sidecar.run(
-    "ffprobe",
-    [
-      "-v",
-      "error",
-      "-show_entries",
-      "format=duration",
-      "-of",
-      "default=noprint_wrappers=1:nokey=1",
-      path,
-    ],
-    { timeoutMs: 60_000 },
-  );
-  if (result.code !== 0) return undefined;
-  const value = Number.parseFloat(result.stdout.trim());
-  return Number.isFinite(value) ? value : undefined;
 }
 
 function formatSeconds(ms: number): string {

@@ -13,7 +13,7 @@
  */
 
 import type { Cue, Highlight, Lang, ProviderConfig } from "./types.ts";
-import { chatCompletion } from "./translator.ts";
+import { chatCompletion, extractJsonCandidates, isRecord } from "./llm.ts";
 
 export interface HighlightOptions {
   provider: ProviderConfig;
@@ -133,7 +133,7 @@ export function parseHighlights(
   allowedIndices: ReadonlySet<number>,
 ): WireHighlight[] {
   const out: WireHighlight[] = [];
-  for (const candidate of jsonCandidates(raw)) {
+  for (const candidate of extractJsonCandidates(raw)) {
     let value: unknown;
     try {
       value = JSON.parse(candidate);
@@ -204,26 +204,4 @@ function resolveHighlights(
     if (kept.length >= limit) break;
   }
   return kept;
-}
-
-function jsonCandidates(raw: string): string[] {
-  const trimmed = raw
-    .trim()
-    .replace(/^```(?:json)?\s*/i, "")
-    .replace(/\s*```$/, "")
-    .trim();
-  const out = [trimmed];
-  const first = trimmed.indexOf("[");
-  const last = trimmed.lastIndexOf("]");
-  if (first >= 0 && last > first) out.push(trimmed.slice(first, last + 1));
-  const firstBrace = trimmed.indexOf("{");
-  const lastBrace = trimmed.lastIndexOf("}");
-  if (firstBrace >= 0 && lastBrace > firstBrace) {
-    out.push(trimmed.slice(firstBrace, lastBrace + 1));
-  }
-  return out;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }

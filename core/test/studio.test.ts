@@ -8,6 +8,12 @@ import {
   validateTask,
   DEFAULT_SETTINGS,
 } from "../src/studio/contracts.ts";
+import {
+  buildEngineManifest,
+  parseEngineEvent,
+} from "../src/studio/engineClient.ts";
+import { extractJsonCandidates, isRecord } from "../src/llm.ts";
+import { reindex } from "../src/srt.ts";
 import { aspectRatioFilter } from "../src/clips.ts";
 const request = {
   kind: "subtitles" as const,
@@ -303,4 +309,67 @@ test("XTTS cannot borrow a configured CosyVoice directory or occupy a slot", () 
   assert.equal(repo.jobs().length, 0);
   assert.equal(jobs.busy(p.id), false);
   repo.close();
+});
+
+test("engineClient builds canonical manifests and parses versioned JSONL events", () => {
+  const manifest = buildEngineManifest({
+    project: {
+      id: "p1",
+      name: "demo.mp4",
+      source: "D:/demo.mp4",
+      revision: 1,
+      cues,
+    },
+    settings: {
+      ...DEFAULT_SETTINGS,
+      modelPath: "D:/models/cosy",
+      xttsModelPath: "D:/models/xtts",
+    },
+    options: {
+      referencePath: "D:/ref.wav",
+      referenceText: "hi",
+      referenceLanguage: "en",
+      targetLanguage: "zh",
+      engine: "xtts",
+    },
+    outputDir: "D:/out",
+    ffmpeg: "D:/ffmpeg.exe",
+    ffprobe: "D:/ffprobe.exe",
+  });
+  assert.equal(manifest.version, 1);
+  assert.equal(manifest.engine, "xtts");
+  assert.equal(manifest.modelPath, "D:/models/xtts");
+  assert.equal(manifest.separateBgm, false);
+  assert.equal(manifest.ducking, true);
+  assert.equal(manifest.bgmVolume, 0.3);
+
+  assert.deepEqual(
+    parseEngineEvent('{"version":1,"type":"stage","stage":"loading-model"}'),
+    { version: 1, type: "stage", stage: "loading-model" },
+  );
+  assert.deepEqual(
+    parseEngineEvent('{"version":1,"type":"error","message":"boom"}'),
+    { version: 1, type: "error", message: "boom" },
+  );
+  assert.equal(
+    parseEngineEvent('{"version":2,"type":"stage","stage":"x"}'),
+    undefined,
+  );
+  assert.equal(parseEngineEvent("plain diagnostic log line"), undefined);
+});
+
+test("shared llm helpers and generic reindex preserve cue fields", () => {
+  const candidates = extractJsonCandidates(
+    'Here:\n```json\n[{"i":1,"t":"ok"}]\n```',
+  );
+  assert.ok(candidates.some((c) => c === '[{"i":1,"t":"ok"}]'));
+  assert.equal(isRecord({ a: 1 }), true);
+  assert.equal(isRecord([]), false);
+  assert.equal(isRecord(null), false);
+
+  const reindexed = reindex([
+    { index: 99, startMs: 0, endMs: 500, text: "hi", translation: "你好" },
+  ]);
+  assert.equal(reindexed[0]?.index, 1);
+  assert.equal(reindexed[0]?.translation, "你好");
 });

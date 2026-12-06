@@ -2,7 +2,7 @@ const {
   contextBridge,
   ipcRenderer,
 }: typeof import("electron") = require("electron");
-import type { DesktopApi } from "@dobstudio/core/studio";
+import type { DesktopApi } from "@dobstudio/core/studio/contracts";
 const invoke = (name: string, ...args: unknown[]) =>
   ipcRenderer.invoke(`studio:${name}`, ...args);
 const api: DesktopApi = {

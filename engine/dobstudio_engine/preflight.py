@@ -2,6 +2,7 @@
 import importlib.util
 import json
 from pathlib import Path
+from .protocol import PROTOCOL_VERSION
 
 
 def validate_model_directory(engine, model_path):
@@ -35,6 +36,11 @@ def check_runtime(engine, model_path, separate_bgm=False):
         requirements = 'requirements-xtts.txt' if engine == 'xtts' else 'requirements.txt'
         if 'demucs' in missing:
             requirements += ' and requirements-bgm.txt'
-        raise RuntimeError('Selected Python is missing: ' + ', '.join(missing) +
-                           '. Install engine/' + requirements + ' using this interpreter; install matching torch/torchaudio separately.')
-    return {'version': 1, 'type': 'ready', 'engine': engine}
+        raise RuntimeError(
+            'Selected Python is missing: '
+            + ', '.join(missing)
+            + '. Install engine/'
+            + requirements
+            + ' using this interpreter; install matching torch/torchaudio separately.'
+        )
+    return {'version': PROTOCOL_VERSION, 'type': 'ready', 'engine': engine}

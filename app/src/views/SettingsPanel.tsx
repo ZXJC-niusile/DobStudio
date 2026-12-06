@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
-import type { Settings } from "@dobstudio/core/studio";
-import { PROVIDER_PRESETS } from "@dobstudio/core/catalog";
+import {
+  DUBBING_DEFAULTS,
+  type ComputeDevice,
+  type Settings,
+  type TtsEngine,
+} from "@dobstudio/core/studio/contracts";
+import {
+  PROVIDER_PRESETS,
+  configFromPreset,
+  presetById,
+} from "@dobstudio/core/catalog";
 import { api, type Act } from "../bridge";
 
 export function SettingsPanel({
@@ -37,12 +46,12 @@ export function SettingsPanel({
         <label>
           默认克隆引擎
           <select
-            value={draft.defaultTtsEngine || "cosyvoice"}
+            value={draft.defaultTtsEngine || DUBBING_DEFAULTS.engine}
             onChange={(e) => {
               setSaved(false);
               setDraft({
                 ...draft,
-                defaultTtsEngine: e.target.value as "cosyvoice" | "xtts",
+                defaultTtsEngine: e.target.value as TtsEngine,
               });
             }}
           >
@@ -139,7 +148,7 @@ export function SettingsPanel({
               setSaved(false);
               setDraft({
                 ...draft,
-                device: e.target.value as "cpu" | "cuda",
+                device: e.target.value as ComputeDevice,
               });
             }}
           >
@@ -149,69 +158,55 @@ export function SettingsPanel({
         </label>
 
         <h3>兼容 OpenAI 的翻译服务</h3>
-        <label>
-          选择预设服务商 (一键填入)
-          <select
-            value={
-              PROVIDER_PRESETS.find((p) => p.baseUrl === provider.baseUrl)
-                ?.id || ""
-            }
-            onChange={(e) => {
-              const preset = PROVIDER_PRESETS.find(
-                (p) => p.id === e.target.value,
-              );
-              if (preset) {
-                setSaved(false);
-                setDraft({
-                  ...draft,
-                  provider: {
-                    id: preset.id,
-                    name: preset.name,
-                    baseUrl: preset.baseUrl,
-                    model: preset.defaultModel,
-                    apiKey: provider.apiKey || "",
-                  },
-                });
-              }
-            }}
-          >
-            <option value="">自定义配置 (Custom Provider)</option>
-            {PROVIDER_PRESETS.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name} {p.defaultModel ? `· ${p.defaultModel}` : ""}
-              </option>
-            ))}
-          </select>
-        </label>
-
         {(() => {
-          const matched = PROVIDER_PRESETS.find(
+          const matchedPreset = PROVIDER_PRESETS.find(
             (p) => p.baseUrl === provider.baseUrl,
           );
-          if (!matched) return null;
           return (
-            <div
-              className="notice"
-              style={{
-                marginTop: "4px",
-                marginBottom: "8px",
-                fontSize: "12px",
-              }}
-            >
-              <span>
-                <b>{matched.name} 预设</b>
-              </span>
-              {matched.keyUrl && (
-                <span style={{ marginLeft: "8px" }}>
-                  获取 Key: <code>{matched.keyUrl}</code>
-                </span>
-              )}
-              {matched.notes && (
-                <div style={{ marginTop: "2px", opacity: 0.85 }}>
-                  {matched.notes}
+            <>
+              <label>
+                选择预设服务商 (一键填入)
+                <select
+                  value={matchedPreset?.id || ""}
+                  onChange={(e) => {
+                    const preset = presetById(e.target.value);
+                    if (preset) {
+                      setSaved(false);
+                      setDraft({
+                        ...draft,
+                        provider: configFromPreset(
+                          preset,
+                          provider.apiKey || "",
+                        ),
+                      });
+                    }
+                  }}
+                >
+                  <option value="">自定义配置 (Custom Provider)</option>
+                  {PROVIDER_PRESETS.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} {p.defaultModel ? `· ${p.defaultModel}` : ""}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              {matchedPreset && (
+                <div className="notice preset-notice">
+                  <span>
+                    <b>{matchedPreset.name} 预设</b>
+                  </span>
+                  {matchedPreset.keyUrl && (
+                    <span className="preset-key-url">
+                      获取 Key: <code>{matchedPreset.keyUrl}</code>
+                    </span>
+                  )}
+                  {matchedPreset.notes && (
+                    <div className="preset-notes">{matchedPreset.notes}</div>
+                  )}
                 </div>
               )}
-            </div>
+            </>
           );
         })()}
 
@@ -255,9 +250,7 @@ export function SettingsPanel({
           </button>
         </div>
 
-        <p className="muted">
-          设置保存在当前用户的 DobStudio 工作目录。
-        </p>
+        <p className="muted">设置保存在当前用户的 DobStudio 工作目录。</p>
       </div>
 
       <div className="panel">
