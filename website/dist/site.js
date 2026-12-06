@@ -1,75 +1,3 @@
-const demo = document.querySelector(".demo");
-const modes = {
-  subtitle: [
-    "识别字幕",
-    "本地识别",
-    "识别原声，检查每句文字与时间。",
-    "本地识别语音，生成可编辑的字幕。",
-  ],
-  translate: [
-    "对照翻译",
-    "EN / 中文",
-    "原文与译文，逐句校对。",
-    "接入自己的翻译 API，逐句校对双语字幕。",
-  ],
-  voice: [
-    "声音与配音",
-    "参考人声",
-    "生成配音，再与背景伴奏混音。",
-    "配置配音模型与参考人声，为译文生成配音。",
-  ],
-};
-function bindTabs(selector, onSelect) {
-  const tabs = [...document.querySelectorAll(selector)];
-  function select(tab) {
-    tabs.forEach((t) => {
-      t.setAttribute("aria-selected", String(t === tab));
-      t.tabIndex = t === tab ? 0 : -1;
-    });
-    onSelect(tab);
-  }
-  tabs.forEach((tab, index) => {
-    tab.addEventListener("click", () => select(tab));
-    tab.addEventListener("keydown", (event) => {
-      let next;
-      if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
-      if (event.key === "ArrowLeft")
-        next = (index + tabs.length - 1) % tabs.length;
-      if (event.key === "Home") next = 0;
-      if (event.key === "End") next = tabs.length - 1;
-      if (next !== undefined) {
-        event.preventDefault();
-        select(tabs[next]);
-        tabs[next].focus();
-      }
-    });
-  });
-}
-bindTabs("button[data-mode]", (tab) => {
-  const mode = modes[tab.dataset.mode];
-  demo.dataset.mode = tab.dataset.mode;
-  const originals = [
-    "Some places ask you to stay.",
-    "Slow down. Listen to the mountains.",
-    "There is a world beyond the noise.",
-  ];
-  const translations = [
-    "有些地方，让人想多留一会儿。",
-    "走得慢一点，才能听见山的声音。",
-    "喧嚣之外，另有天地。",
-  ];
-  document.querySelectorAll(".clips i").forEach((clip, i) => {
-    clip.textContent = (
-      tab.dataset.mode === "subtitle" ? originals : translations
-    )[i];
-  });
-  document.querySelector("#demo-heading").textContent = mode[0];
-  document.querySelector("#demo-tag").textContent = mode[1];
-  document.querySelector("#demo-foot").textContent = mode[2];
-  const panel = document.querySelector("#mode-description");
-  panel.textContent = mode[3];
-  panel.setAttribute("aria-labelledby", tab.id);
-});
 const exampleCues = [
   {
     start: 8,
@@ -179,16 +107,6 @@ document.querySelector("#export-example").addEventListener("click", () => {
 });
 selectCue(selectedCue);
 
-const wave = document.querySelector(".voice-wave");
-[
-  14, 22, 35, 18, 28, 40, 26, 17, 32, 20, 13, 27, 37, 21, 30, 16, 24, 34, 18,
-  12, 28, 38, 20, 15,
-].forEach((height, i) => {
-  const bar = document.createElement("i");
-  bar.style.setProperty("--h", height + "px");
-  bar.style.setProperty("--delay", (i % 7) * -0.12 + "s");
-  wave.append(bar);
-});
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   document.documentElement.classList.add("js-motion");
   const observer = new IntersectionObserver(
