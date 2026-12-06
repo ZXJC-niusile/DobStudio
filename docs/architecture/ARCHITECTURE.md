@@ -69,4 +69,3 @@ Run `npm run check:arch` (also wired into `npm run verify` and `.github/workflow
 6. **Zero circular dependencies**: Acyclic import graphs across all TypeScript and Python modules.
 7. **CSS cascade layer discipline**: `app/src/styles.css` contains zero unlayered style blocks outside `@layer base, layout, components, motion, responsive`.
 8. **Compiler strictness**: `strict`, `noUncheckedIndexedAccess`, `noUnusedLocals`, and `noUnusedParameters` enabled across `core`, `app`, and `app/electron`.
-
